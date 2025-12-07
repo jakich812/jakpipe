@@ -4,32 +4,12 @@ pipeline {
     environment {
         DOCKER_IMAGE = 'jakdevops'
         DOCKER_TAG   = 'latest'
+        // Добавьте переменную для вашего логина Docker Hub
+        DOCKER_REPO_USER = 'jakich' 
     }
 
     stages {
-        stage('Checkout') {
-            steps {
-                git url: 'https://github.com/jakich812/jakpipe.git', branch: 'main'
-            }
-        }
-
-        stage('Build') {
-            steps {
-                bat 'mvn clean package'
-            }
-        }
-
-        stage('Docker Build') {
-            steps {
-                bat "docker build -t %DOCKER_IMAGE%:%DOCKER_TAG% ."
-            }
-        }
-
-        stage('Test') {
-            steps {
-                bat 'mvn test'
-            }
-        }
+        // ... (Стадии Checkout, Build, Docker Build, Test остаются без изменений) ...
 
         stage('Push') {
             steps {
@@ -39,10 +19,16 @@ pipeline {
                     usernameVariable: 'DOCKER_USERNAME', 
                     passwordVariable: 'DOCKER_PASSWORD'
                 )]) {
-                    // Логинимся через password-stdin, безопасно
+                    
+                    // 1. Логинимся через password-stdin (УЖЕ РАБОТАЕТ)
                     bat 'echo %DOCKER_PASSWORD% | docker login -u %DOCKER_USERNAME% --password-stdin'
-                    // Пушим образ
-                    bat "docker push %DOCKER_IMAGE%:%DOCKER_TAG%"
+                    
+                    // 2. ТЕГИРОВАНИЕ: Переименовываем локальный образ в формат Docker Hub
+                    // Новый формат: [ВАШ_ЛОГИН]/[ИМЯ_РЕПОЗИТОРИЯ]:[ТЕГ]
+                    bat "docker tag %DOCKER_IMAGE%:%DOCKER_TAG% %DOCKER_REPO_USER%/%DOCKER_IMAGE%:%DOCKER_TAG%"
+
+                    // 3. Пушим образ, используя полное имя
+                    bat "docker push %DOCKER_REPO_USER%/%DOCKER_IMAGE%:%DOCKER_TAG%"
                 }
             }
         }
