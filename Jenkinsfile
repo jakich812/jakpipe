@@ -35,7 +35,7 @@ pipeline {
             steps {
                 // Используем Jenkins credentials через ID
                 withCredentials([usernamePassword(
-                    credentialsId: 'sha256:b2e0fa1ec5eb73bf896c13489ccaf7feb9e0f8e744f63a4305d10a38c84be4a2', 
+                    credentialsId: '220de5e9-d169-4efb-b924-081e946e972d', 
                     usernameVariable: 'DOCKER_USERNAME', 
                     passwordVariable: 'DOCKER_PASSWORD'
                 )]) {
