@@ -1,0 +1,39 @@
+version: '3.8' # Используйте более современную версию схемы Docker Compose
+
+services:
+  # 1. СЕРВИС ПРИЛОЖЕНИЯ SPRING BOOT
+  app:
+    image: jakdevops:latest # Используйте имя образа, который вы собрали ранее (например, jakdevops:1.0)
+    ports:
+      - "8081:8080"
+    # ЭТО КРИТИЧЕСКИ ВАЖНО: Переменные, которые Spring Boot будет использовать для подключения к БД
+    environment:
+      # URL JDBC: 'db' - это имя сервиса БД в сети Docker Compose
+      SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/todo
+      SPRING_DATASOURCE_USERNAME: postgres
+      SPRING_DATASOURCE_PASSWORD: postgres
+    
+    # Приложение начнет запускаться только после того, как БД будет готова
+    depends_on:
+      - db
+
+  # 2. СЕРВИС БАЗЫ ДАННЫХ POSTGRESQL
+  db:
+    image: postgres:15 # Актуальный и официальный образ
+    environment:
+      # ЭТИ ПЕРЕМЕННЫЕ ДОЛЖНЫ СОВПАДАТЬ С ТЕМИ, ЧТО ВЫ УКАЗАЛИ ДЛЯ 'app'
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: todo
+    
+    # Опционально: Проброс порта, чтобы вы могли подключиться к БД с хоста (например, через DBeaver)
+    ports:
+      - "5432:5432"
+      
+    # Сохранение данных: Сохраняет данные БД в отдельном томе на вашей хост-машине
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+# Определение тома для сохранения данных БД
+volumes:
+  postgres_data:
